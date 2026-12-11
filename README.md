@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icon/kakera-256.png" width="128" height="128" alt="Kakera app icon">
+  <img src="kakera-icon.png" width="128" height="128" alt="Kakera app icon">
 </p>
 
 <h1 align="center">Kakera</h1>
