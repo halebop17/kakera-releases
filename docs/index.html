@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kakera – BitTorrent Client for Mac</title>
+<meta name="description" content="Kakera is a free, native BitTorrent client for Mac. It shows every torrent download as a mosaic of its pieces and checks a torrent before it downloads.">
+<link rel="canonical" href="https://halebop17.github.io/kakera-releases/">
+<link rel="icon" href="img/icon.png">
+<meta name="theme-color" content="#121214">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kakera – BitTorrent Client for Mac">
+<meta property="og:description" content="A free, native BitTorrent client for Mac that shows every download as a mosaic of its pieces.">
+<meta property="og:url" content="https://halebop17.github.io/kakera-releases/">
+<meta property="og:image" content="https://halebop17.github.io/kakera-releases/img/window-dark.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Kakera","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 26","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/halebop17/kakera-releases/releases/latest","image":"https://halebop17.github.io/kakera-releases/img/icon.png"}
+</script>
+<style>
+  @font-face { font-family: 'Geist'; src: url(fonts/geist.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Geist Mono'; src: url(fonts/geist-mono.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+  :root {
+    --ground: #121214; --panel: #17171a; --line: #26262b; --line-2: #34343a;
+    --ink: #ece8e1; --ink2: #c9c4bb; --ink3: #a19c93; --ink4: #8a857c;
+    --have: #e9b44c; --flow: #3df57a; --seed: #7fa3e3; --paused: #6e6a63; --done: #d8d2c6; --missing: #2a2a2f;
+    --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--have); color: #1a1408; }
+  a { color: var(--have); }
+  img { max-width: 100%; }
+  .wrap { width: min(1320px, 100% - 48px); margin-inline: auto; }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 16px; top: 16px; background: var(--have); color: #1a1408; padding: 8px 12px; border-radius: 8px; z-index: 9; }
+
+  /* Top bar */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .top__name { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 600; letter-spacing: -0.02em; font-size: 18px; }
+  .top__name img { width: 28px; height: 28px; }
+  .top nav { display: flex; gap: 22px; font-family: var(--mono); font-size: 13px; }
+  .top nav a { color: var(--ink3); text-decoration: none; }
+  .top nav a:hover { color: var(--ink); }
+
+  /* Type */
+  .label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--have); display: inline-flex; align-items: center; gap: 10px; }
+  .label::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
+  h1, h2, h3 { font-weight: 600; letter-spacing: -0.03em; }
+  h2 { font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; margin: 18px 0 0; max-width: 18ch; text-wrap: balance; }
+  .text { font-size: 18px; line-height: 1.6; color: var(--ink2); max-width: 62ch; }
+  .note { font-family: var(--mono); font-size: 12px; color: var(--ink4); letter-spacing: 0.02em; }
+
+  /* Hero */
+  .hero { padding: 8px 0 40px; background: radial-gradient(60% 50% at 78% 18%, rgba(233,180,76,.1), transparent 70%), radial-gradient(40% 40% at 70% 40%, rgba(61,245,122,.05), transparent 70%); }
+  .hero__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; margin: 40px 0 64px; }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .brand img { width: 88px; height: 88px; }
+  h1 { margin: 28px 0 0; }
+  .h1__name { display: block; font-size: clamp(64px, 9vw, 128px); line-height: .9; letter-spacing: -0.05em; }
+  .h1__claim { display: block; margin-top: 14px; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; color: var(--have); }
+  .kanji-line { margin: 32px 0 0; font-size: 19px; line-height: 1.55; max-width: 52ch; }
+  .kanji { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; font-size: 1.5em; color: var(--have); margin: 0 .08em; vertical-align: -.08em; letter-spacing: .04em; }
+  .body { margin: 14px 0 0; font-size: 18px; line-height: 1.6; color: var(--ink2); max-width: 54ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 32px 0 14px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 15px 26px; border-radius: 999px; font-weight: 600; font-size: 17px; text-decoration: none; }
+  .cta { background: var(--have); color: #1a1408; box-shadow: 0 0 0 1px rgba(233,180,76,.4), 0 8px 30px rgba(233,180,76,.22); }
+  .cta:hover { background: #f2c66b; }
+  .ghost { color: var(--ink2); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .ghost:hover { color: var(--ink); }
+
+  .live { display: grid; grid-template-columns: repeat(16, 1fr); gap: clamp(3px, .45vw, 6px); padding: clamp(14px, 2vw, 26px); border-radius: 24px; background: #0f0f11; box-shadow: inset 0 0 0 1px var(--line), 0 30px 80px rgba(0,0,0,.45); transition: opacity .6s; }
+  .live--reset { opacity: .25; }
+  .live i { aspect-ratio: 1; border-radius: 3px; background: var(--missing); transition: background-color .5s, box-shadow .5s; }
+  .live i.a { background: var(--flow); box-shadow: 0 0 12px rgba(61,245,122,.7); transition: none; animation: pulse .9s ease-in-out infinite alternate; }
+  .live i.h { background: var(--have); }
+  @keyframes pulse { from { opacity: .55; } to { opacity: 1; } }
+
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; }
+
+  /* Sections */
+  .s { padding: clamp(72px, 10vw, 140px) 0 0; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; margin-bottom: 48px; }
+  .split .text { margin: 0; }
+  .card { list-style: none; padding: 28px; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+  .card h3 { font-size: 20px; letter-spacing: -0.02em; margin: 18px 0 8px; }
+  .card p { margin: 0; color: var(--ink3); line-height: 1.55; }
+  .card__n { font-family: var(--mono); font-size: 12px; color: var(--have); }
+
+  .legend, .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0; margin: 0; }
+  .grid { margin-top: 48px; }
+  .cells { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+  .cells i, .strip i { display: block; background: var(--missing); border-radius: 2px; }
+  .cells i { aspect-ratio: 1; }
+  .cells i.h { background: var(--have); }
+  .cells i.a { background: var(--flow); box-shadow: 0 0 6px rgba(61,245,122,.5); animation: pulse 1.1s ease-in-out infinite alternate; }
+  .cells i:nth-child(3n).a { animation-delay: -.4s; }
+  .cells i:nth-child(5n).a { animation-delay: -.8s; }
+
+  .states { margin-top: 16px; padding: 28px; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 14px; }
+  .states h3 { margin: 0 0 6px; font-size: 20px; }
+  .state { display: grid; grid-template-columns: 140px 1fr; gap: 20px; align-items: center; }
+  .state__name { display: flex; align-items: center; gap: 10px; color: var(--ink2); }
+  .state__name i { width: 8px; height: 8px; border-radius: 2px; }
+  .strip { display: grid; grid-template-columns: repeat(60, 1fr); gap: 2px; }
+  .strip i { height: 6px; border-radius: 1px; }
+  .strip i.h { background: var(--tint); }
+  .strip i.a { background: var(--flow); box-shadow: 0 0 5px rgba(61,245,122,.6); animation: pulse 1s ease-in-out infinite alternate; }
+
+  .shot--details { max-width: 1160px; margin-inline: auto; }
+  .tabs { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+  .tabs li { border-top: 1px solid var(--line-2); padding-top: 18px; }
+  .tabs h3 { font-size: 17px; margin: 0 0 6px; color: var(--have); }
+  .tabs p { margin: 0; color: var(--ink3); line-height: 1.55; }
+
+  .look { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .look .text { margin: 20px 0 0; }
+  .checks { list-style: none; padding: 0; margin: 36px 0 0; display: grid; gap: 22px; }
+  .checks li { display: flex; gap: 16px; }
+  .checks h3 { font-size: 18px; margin: 0 0 4px; }
+  .checks p { margin: 0; color: var(--ink3); line-height: 1.55; }
+  .dot { flex: none; width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; background: var(--flow); box-shadow: 0 0 8px var(--flow); }
+
+  .paper { margin-top: clamp(72px, 10vw, 140px); padding: clamp(48px, 6vw, 88px) clamp(20px, 5vw, 72px) clamp(48px, 6vw, 72px); border-radius: 28px; background: #f1efeb; color: #1d1b18; }
+  .paper .label { color: #b07a16; }
+  .paper .text { color: #3d3a35; }
+
+  .mac { list-style: none; padding: 0; margin: 40px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .mac li { padding: 12px 18px; border-radius: 999px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); }
+
+  .band { margin-top: clamp(72px, 10vw, 140px); display: grid; grid-template-columns: 1fr minmax(280px, 360px); gap: 48px; align-items: center; padding: clamp(28px, 5vw, 64px); border-radius: 28px; background: radial-gradient(70% 90% at 100% 0%, rgba(233,180,76,.14), transparent 70%), var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+  .band h2 { margin: 0; }
+  .band .text { margin: 18px 0 0; }
+  .band__card { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px; border-radius: 20px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--line-2); text-align: center; }
+  .band__card img { width: 96px; height: 96px; }
+  .band__card .btn { align-self: stretch; }
+  .band__price { font-size: 44px; font-weight: 600; letter-spacing: -0.03em; color: var(--have); }
+
+  .faq { display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1.4fr); gap: 48px; }
+  .faq h2 { margin: 0; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { list-style: none; display: flex; justify-content: space-between; gap: 20px; padding: 22px 0; font-size: 19px; font-weight: 500; cursor: pointer; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq__plus { font-family: var(--mono); color: var(--have); transition: transform .2s; }
+  .faq details[open] .faq__plus { transform: rotate(45deg); }
+  .faq p { margin: 0 0 24px; color: var(--ink2); line-height: 1.6; max-width: 64ch; }
+  .faq kbd { font-family: var(--mono); font-size: .9em; }
+
+  footer { margin-top: clamp(72px, 10vw, 140px); padding: 32px 0 48px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; font-family: var(--mono); font-size: 13px; color: var(--ink4); }
+  footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
+  footer a { color: var(--ink3); text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+
+  .will-reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .will-reveal.is-in { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .hero__grid, .split, .look, .band, .faq, .legend, .tabs, .grid { grid-template-columns: 1fr; }
+    .state { grid-template-columns: 1fr; gap: 8px; }
+    .strip { grid-template-columns: repeat(40, 1fr); }
+    .strip i:nth-child(n+41) { display: none; }
+    .top nav a.opt { display: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="top">
+    <a class="top__name" href="./"><img src="img/icon.png" alt="" width="28" height="28">Kakera</a>
+    <nav aria-label="Page">
+      <a class="opt" href="#how">How it works</a>
+      <a href="#faq">Questions</a>
+      <a href="https://github.com/halebop17/kakera-releases/releases">Releases</a>
+    </nav>
+  </header>
+</div>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero__grid">
+        <div>
+          <div class="brand">
+            <img src="img/icon.png" alt="Kakera app icon" width="88" height="88">
+            <span class="label">BitTorrent client for Mac</span>
+          </div>
+          <h1>
+            <span class="h1__name">Kakera</span>
+            <span class="h1__claim">Every piece in its place.</span>
+          </h1>
+          <p class="kanji-line">Kakera (<span class="kanji" lang="ja">欠片</span>) is Japanese for a fragment: the shard of a broken bowl, one piece of something whole.</p>
+          <p class="body">Every torrent arrives that way. Thousands of pieces, in no particular order. Kakera is a native BitTorrent client for macOS that shows them: open a .torrent file or a magnet link, and each download becomes a mosaic that fills in gold as its pieces land.</p>
+          <div class="actions">
+            <a class="btn cta" href="https://github.com/halebop17/kakera-releases/releases/latest">Download Kakera</a>
+            <a class="btn ghost" href="https://github.com/halebop17/kakera-releases/releases">Release notes</a>
+          </div>
+          <span class="note">Free · macOS 26 · Apple silicon</span>
+        </div>
+        <div class="live" data-live aria-hidden="true"></div>
+      </div>
+      <figure>
+        <img src="img/window-dark.png" width="2640" height="1660" alt="The Kakera window with six downloads: Ubuntu, OpenStreetMap, Wikipedia, Debian, Fedora and Arch Linux" fetchpriority="high">
+      </figure>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="s" id="how" aria-labelledby="mosaic-title">
+      <div class="split">
+        <div>
+          <span class="label">Fragments</span>
+          <h2 id="mosaic-title">A progress bar says 62%. The mosaic says which 62%.</h2>
+        </div>
+        <p class="text">In kintsugi, a broken bowl is mended with gold and the cracks become the pattern. Kakera borrows the idea. Every row in the list carries a strip of its pieces, and the inspector opens it up: one cell for every handful of pieces, filling in as they arrive.</p>
+      </div>
+      <ul class="legend">
+        <li class="card" data-reveal><span class="cells" data-cells="have" aria-hidden="true"></span><h3>Gold</h3><p>The pieces you have, checked and on disk.</p></li>
+        <li class="card" data-reveal><span class="cells" data-cells="arriving" aria-hidden="true"></span><h3>Green</h3><p>Pieces arriving right now. They pulse while they download.</p></li>
+        <li class="card" data-reveal><span class="cells" data-cells="missing" aria-hidden="true"></span><h3>Dark</h3><p>The gaps. No peer has sent them yet.</p></li>
+      </ul>
+      <div class="states" data-reveal>
+        <h3>The colour tells you the rest.</h3>
+        <div class="state"><span class="state__name"><i style="background:var(--have)"></i>Downloading</span><span class="strip" data-strip="0.58,3,4" style="--tint:var(--have)" aria-hidden="true"></span></div>
+        <div class="state"><span class="state__name"><i style="background:var(--seed)"></i>Seeding</span><span class="strip" data-strip="1,5,0" style="--tint:var(--seed)" aria-hidden="true"></span></div>
+        <div class="state"><span class="state__name"><i style="background:var(--paused)"></i>Paused</span><span class="strip" data-strip="0.41,11,0" style="--tint:var(--paused)" aria-hidden="true"></span></div>
+        <div class="state"><span class="state__name"><i style="background:var(--done)"></i>Completed</span><span class="strip" data-strip="1,2,0" style="--tint:var(--done)" aria-hidden="true"></span></div>
+      </div>
+    </section>
+
+    <section class="s" aria-labelledby="details-title">
+      <div class="split">
+        <div>
+          <span class="label">Peers, files, trackers</span>
+          <h2 id="details-title">Every peer, and the pieces each one has.</h2>
+        </div>
+        <p class="text">Double-click a torrent for its details window. Overview, Files, Peers and Trackers sit in tabs under the whole mosaic. On the Peers tab every connected peer gets its own strip: which BitTorrent client it runs, whether it connected over TCP or µTP, how fast it sends to you and you to it, and the fragments it has to offer.</p>
+      </div>
+      <figure class="shot--details" data-reveal>
+        <img src="img/details-peers.png" width="2320" height="1483" loading="lazy" alt="The details window on the Peers tab: eight peers, each with a strip of the fragments it has">
+      </figure>
+      <ul class="tabs">
+        <li data-reveal><h3>Overview</h3><p>Speeds over the last ten minutes, where it’s saved, dates, pieces, the info hash, and whether the torrent is private.</p></li>
+        <li data-reveal><h3>Files</h3><p>Every file and folder, each with a priority: High, Normal or Skip.</p></li>
+        <li data-reveal><h3>Peers</h3><p>Who you trade with, found through DHT, trackers or peer exchange, and whether the link is encrypted.</p></li>
+        <li data-reveal><h3>Trackers</h3><p>Each tracker’s status, how many peers it reports and when it’s asked next, beside DHT and peer exchange.</p></li>
+      </ul>
+    </section>
+
+    <section class="s" aria-labelledby="look-title">
+      <div class="look">
+        <div>
+          <span class="label">Look first</span>
+          <h2 id="look-title">Know what you get before a single byte arrives.</h2>
+          <p class="text">Open a .torrent file or click a magnet link, and Kakera fetches the torrent’s file list first. Nothing downloads until you press Download: you pick the files and the folder, and see three checks most torrent clients leave to you.</p>
+          <ol class="checks">
+            <li data-reveal><span class="dot"></span><div><h3>Will it finish?</h3><p>How many peers have the whole thing. If nobody has a full copy, you know before you wait.</p></div></li>
+            <li data-reveal><span class="dot"></span><div><h3>Anything that runs?</h3><p>Windows programs and scripts are flagged and start unticked.</p></div></li>
+            <li data-reveal><span class="dot"></span><div><h3>Does it fit?</h3><p>The free space on the drive you chose, against the files you ticked.</p></div></li>
+          </ol>
+        </div>
+        <figure data-reveal>
+          <img src="img/add-sheet.png" width="1800" height="1436" loading="lazy" alt="The Add window for a LibreOffice torrent: three checks, six files with the Windows installer unticked, and Download 912 MB">
+        </figure>
+      </div>
+    </section>
+
+    <section class="s" aria-labelledby="quiet-title">
+      <span class="label">Quiet</span>
+      <h2 id="quiet-title">A torrent client that gets out of the way.</h2>
+      <ul class="grid">
+        <li class="card" data-reveal><span class="card__n">01</span><h3>Easy while seeding</h3><p>With nothing left to download, Kakera looks for new peers slowly. That halves its CPU use, at the same upload speed.</p></li>
+        <li class="card" data-reveal><span class="card__n">02</span><h3>Sleeps when it should</h3><p>It keeps the Mac awake while it downloads on the power adapter, and lets it sleep once the last one is done. On battery, it can pause.</p></li>
+        <li class="card" data-reveal><span class="card__n">03</span><h3>Out of Time Machine</h3><p>Half-finished downloads stay out of your backups until they are complete.</p></li>
+        <li class="card" data-reveal><span class="card__n">04</span><h3>Disk full, drive gone</h3><p>Kakera stops cleanly and says why. When there is room again, or the drive is back, it picks up where it was, without starting over.</p></li>
+        <li class="card" data-reveal><span class="card__n">05</span><h3>Limits in one click</h3><p>The gauge at the bottom of the sidebar turns your speed limits on and off. Each torrent can have its own, and seeding can stop at a ratio or after a time.</p></li>
+        <li class="card" data-reveal><span class="card__n">06</span><h3>One at a time, or ten</h3><p>Choose how many torrents download and seed at once. The rest wait in line and start by themselves.</p></li>
+      </ul>
+    </section>
+
+    <section class="paper" aria-labelledby="looks-title">
+      <div class="split">
+        <div>
+          <span class="label">Light and dark</span>
+          <h2 id="looks-title">Graphite at night, paper by day.</h2>
+        </div>
+        <p class="text">Kakera follows your Mac, or stays light or dark if you prefer. The gold and green change with it, so the mosaic reads the same.</p>
+      </div>
+      <figure data-reveal>
+        <img src="img/window-light.png" width="2640" height="1660" loading="lazy" alt="The Kakera window in light mode">
+      </figure>
+    </section>
+
+    <section class="s" aria-labelledby="mac-title">
+      <span class="label">Made for the Mac</span>
+      <h2 id="mac-title">A Mac BitTorrent client, down to the details.</h2>
+      <ul class="mac">
+        <li>A notification when a download finishes</li>
+        <li>Opens magnet links and .torrent files</li>
+        <li>Drop a torrent on the window</li>
+        <li>Space for Quick Look</li>
+        <li>Peers, trackers and files in a details window</li>
+        <li>Encryption, DHT and local peer discovery</li>
+        <li>Opens its port on your router (UPnP, NAT-PMP)</li>
+        <li>Updates itself</li>
+      </ul>
+    </section>
+
+    <section class="band" aria-labelledby="band-title" data-reveal>
+      <div>
+        <h2 id="band-title">Kakera is free.</h2>
+        <p class="text">A free BitTorrent client for Mac: no account, no ads, and no search engine. Kakera opens the torrents and magnet links you bring.</p>
+      </div>
+      <div class="band__card">
+        <img src="img/icon.png" alt="" width="96" height="96">
+        <span class="band__price">Free</span>
+        <span class="note">macOS 26 or later · Apple silicon</span>
+        <a class="btn cta" href="https://github.com/halebop17/kakera-releases/releases/latest">Download Kakera</a>
+      </div>
+    </section>
+
+    <section class="s faq" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions.</h2>
+      <div>
+        <details open><summary><span>Is Kakera free?</span><span class="faq__plus" aria-hidden="true">+</span></summary><p>Yes. Download it, use it and keep it. There is no account and no advertising.</p></details>
+        <details><summary><span>Does Kakera find torrents?</span><span class="faq__plus" aria-hidden="true">+</span></summary><p>No. Kakera opens the .torrent files and magnet links you bring; it has no search and no index. Use it for what you are allowed to share: Linux images, open data, public-domain archives, your own files.</p></details>
+        <details><summary><span>How do I install it?</span><span class="faq__plus" aria-hidden="true">+</span></summary><p>Download the DMG from the latest release, open it and drag Kakera to Applications.</p></details>
+        <details><summary><span>Does Kakera open magnet links?</span><span class="faq__plus" aria-hidden="true">+</span></summary><p>Yes. Click a magnet link, paste one with <kbd>⌘U</kbd>, or drop it on the window. Kakera can be the default app for magnet links and .torrent files; it only becomes one when you press the button in Settings.</p></details>
+        <details><summary><span>How is Kakera different from other BitTorrent clients for Mac?</span><span class="faq__plus" aria-hidden="true">+</span></summary><p>It is a native Mac app, not a cross-platform one, and it shows each torrent as a mosaic of its pieces rather than a bare progress bar. It also checks a torrent before anything downloads: whether anyone has a full copy, whether Windows programs are inside, and whether it fits on your drive.</p></details>
+        <details><summary><span>Which Macs does it run on?</span><span class="faq__plus" aria-hidden="true">+</span></summary><p>Macs with Apple silicon, on macOS 26 or later.</p></details>
+        <details><summary><span>What is inside?</span><span class="faq__plus" aria-hidden="true">+</span></summary><p>libtorrent 2.0, the engine behind many BitTorrent clients, with a native Mac app around it. Kakera speaks DHT, local peer discovery, encrypted connections, uTP, UPnP and NAT-PMP.</p></details>
+        <details><summary><span>Does it upload?</span><span class="faq__plus" aria-hidden="true">+</span></summary><p>Yes: BitTorrent works because everyone shares the pieces they have. Kakera seeds after a download finishes. In Settings you can stop seeding at a ratio or after a time, and the sidebar gauge limits upload speed.</p></details>
+        <details><summary><span>How does it update?</span><span class="faq__plus" aria-hidden="true">+</span></summary><p>By itself. Kakera checks once a day and asks before it installs anything. Kakera ▸ Check for Updates… checks now. Every version and its notes are on the <a href="https://github.com/halebop17/kakera-releases/releases">releases page</a>.</p></details>
+        <details><summary><span>Something isn’t working. Where do I report it?</span><span class="faq__plus" aria-hidden="true">+</span></summary><p>Open an issue on <a href="https://github.com/halebop17/kakera-releases/issues">GitHub</a> with your macOS version, Kakera’s version and what happened.</p></details>
+      </div>
+    </section>
+
+    <footer>
+      <span>Kakera · free BitTorrent client for Mac</span>
+      <nav aria-label="Footer">
+        <a href="https://github.com/halebop17/kakera-releases/releases/latest">Download</a>
+        <a href="https://github.com/halebop17/kakera-releases/releases">Releases</a>
+        <a href="https://github.com/halebop17/kakera-releases/issues">Report a problem</a>
+      </nav>
+    </footer>
+  </div>
+</main>
+
+<script>
+  // A strip of cells as a real torrent looks: pieces arrive rarest-first, so they come in runs, not in order.
+  function cells(count, have, seed, arriving) {
+    let s = seed;
+    const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    const noise = Array.from({ length: count }, r);
+    const smooth = noise.map((v, i) => (v * 2 + (noise[i - 1] ?? 0.5) + (noise[i + 1] ?? 0.5)) / 4);
+    const order = smooth.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
+    const out = Array(count).fill('');
+    const h = Math.round(have * count);
+    order.slice(0, h).forEach((i) => (out[i] = 'h'));
+    order.slice(h, h + (arriving || 0)).forEach((i) => (out[i] = 'a'));
+    return out;
+  }
+  const fill = (el, list) => list.forEach((k) => { const i = document.createElement('i'); if (k) i.className = k; el.appendChild(i); });
+  const legend = { have: cells(24, 1, 1), arriving: cells(24, 0, 1, 24), missing: cells(24, 0, 1) };
+  document.querySelectorAll('[data-cells]').forEach((el) => fill(el, legend[el.dataset.cells]));
+  document.querySelectorAll('[data-strip]').forEach((el) => {
+    const [have, seed, arriving] = el.dataset.strip.split(',').map(Number);
+    fill(el, cells(120, have, seed, arriving).slice(0, 60));
+  });
+
+  // The hero's mosaic downloads forever: pieces glow green for a moment, then turn gold. Full, it rests and starts again.
+  const box = document.querySelector('[data-live]');
+  if (box) {
+    const cols = 16, rows = 12, n = cols * rows;
+    const els = Array.from({ length: n }, () => box.appendChild(document.createElement('i')));
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const order = () => {
+      const v = Array.from({ length: n }, Math.random);
+      const s = v.map((x, i) => x * 2 + (v[i - 1] ?? 0.5) + (v[i + 1] ?? 0.5) + (v[i - cols] ?? 0.5) + (v[i + cols] ?? 0.5));
+      return s.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
+    };
+    if (still) {
+      order().slice(0, Math.round(n * 0.64)).forEach((i) => els[i].classList.add('h'));
+    } else {
+      let queue = order();
+      let next = Math.round(n * 0.35);
+      queue.slice(0, next).forEach((i) => els[i].classList.add('h'));
+      const step = () => {
+        if (next >= n) {
+          setTimeout(() => {
+            box.classList.add('live--reset');
+            setTimeout(() => {
+              els.forEach((el) => (el.className = ''));
+              box.classList.remove('live--reset');
+              queue = order();
+              next = 0;
+              setTimeout(step, 600);
+            }, 700);
+          }, 2600);
+          return;
+        }
+        const burst = 1 + Math.floor(Math.random() * 3);
+        for (let k = 0; k < burst && next < n; k++) {
+          const el = els[queue[next++]];
+          el.className = 'a';
+          setTimeout(() => (el.className = 'h'), 900 + Math.random() * 900);
+        }
+        setTimeout(step, 90 + Math.random() * 140);
+      };
+      step();
+    }
+  }
+
+  // Sections glide in once as they come into view.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && (e.target.classList.add('is-in'), seen.unobserve(e.target))),
+      { rootMargin: '0px 0px -8% 0px' },
+    );
+    document.querySelectorAll('[data-reveal]').forEach((el) => { el.classList.add('will-reveal'); seen.observe(el); });
+  }
+</script>
+</body>
+</html>
